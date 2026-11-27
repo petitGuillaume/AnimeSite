@@ -55,25 +55,20 @@
                             <!-- Populate options with univers from the database -->
                             <?php
                             // Database connection parameters
-                            $servername = "localhost";
-                            $username = "root";
-                            $password = "root";
-                            $dbname = "db_anime";
-
-                            // Create connection
-                            $conn = mysqli_connect($servername, $username, $password, $dbname);
 
                             // Check connection
-                            if (!$conn) {
-                                die("Connection failed: " . mysqli_connect_error());
-                            }
+// Récupération des univers
+$sql = "SELECT * FROM univers ORDER BY Name ASC";
 
-                            $sql = "SELECT * FROM univers order by name asc";
-                            $result = mysqli_query($conn, $sql);
-                            while ($row = mysqli_fetch_assoc($result)) {
-                                echo "<option value=\"{$row['ID']}\">{$row['Name']}</option>";
-                            }
-                            mysqli_close($conn);
+$stmt = $pdo->prepare($sql);
+$stmt->execute();
+
+while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    echo '<option value="' . htmlspecialchars($row['ID']) . '">'
+       . htmlspecialchars($row['Name'])
+       . '</option>';
+}
+
                             ?>
                         </select><br>
                         <label>Studio:</label>
@@ -82,19 +77,22 @@
                             <!-- Populate options with studios from the database -->
                             <?php
                             // Create connection (if you haven't already)
-                            $conn = mysqli_connect($servername, $username, $password, $dbname);
+                            $sql = "SELECT * FROM Studios ORDER BY Name ASC";
 
-                            // Check connection (if you haven't already)
-                            if (!$conn) {
-                                die("Connection failed: " . mysqli_connect_error());
-                            }
+try {
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
-                            $sql = "SELECT * FROM Studios order by name asc";
-                            $result = mysqli_query($conn, $sql);
-                            while ($row = mysqli_fetch_assoc($result)) {
-                                echo "<option value=\"{$row['ID']}\">{$row['Name']}</option>";
-                            }
-                            mysqli_close($conn);
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        echo '<option value="' . htmlspecialchars($row['ID']) . '">'
+           . htmlspecialchars($row['Name'])
+           . '</option>';
+    }
+
+} catch (PDOException $e) {
+    error_log('Erreur lors de la récupération des studios : ' . $e->getMessage());
+    echo '<option value="">Erreur de chargement des studios</option>';
+}
                             ?>
                         </select><br>
                         <label>créateur:</label>
@@ -102,20 +100,22 @@
                             <option value="">Select an option</option>
                             <!-- Populate options with studios from the database -->
                             <?php
-                            // Create connection (if you haven't already)
-                            $conn = mysqli_connect($servername, $username, $password, $dbname);
+                            $sql = "SELECT * FROM createurs ORDER BY Name ASC";
 
-                            // Check connection (if you haven't already)
-                            if (!$conn) {
-                                die("Connection failed: " . mysqli_connect_error());
-                            }
+try {
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
-                            $sql = "SELECT * FROM createurs order by name asc";
-                            $result = mysqli_query($conn, $sql);
-                            while ($row = mysqli_fetch_assoc($result)) {
-                                echo "<option value=\"{$row['ID']}\">{$row['Name']}</option>";
-                            }
-                            mysqli_close($conn);
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        echo '<option value="' . htmlspecialchars($row['ID']) . '">'
+           . htmlspecialchars($row['Name'])
+           . '</option>';
+    }
+
+} catch (PDOException $e) {
+    error_log('Erreur lors de la récupération des créateurs : ' . $e->getMessage());
+    echo '<option value="">Erreur de chargement des créateurs</option>';
+}
                             ?>
                         </select><br>
                     </div>
@@ -128,19 +128,22 @@
                     <!-- Populate options with anime from the database -->
                     <?php
                     // Create connection (if you haven't already)
-                    $conn = mysqli_connect($servername, $username, $password, $dbname);
+                  $sql = "SELECT * FROM anime ORDER BY Name_Fr ASC";
 
-                    // Check connection (if you haven't already)
-                    if (!$conn) {
-                        die("Connection failed: " . mysqli_connect_error());
-                    }
+try {
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
-                    $sql = "SELECT * FROM anime order by Name_Fr asc";
-                    $result = mysqli_query($conn, $sql);
-                    while ($row = mysqli_fetch_assoc($result)) {
-                        echo "<option value=\"{$row['ID']}\">{$row['Name_Fr']}</option>";
-                    }
-                    mysqli_close($conn);
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        echo '<option value="' . htmlspecialchars($row['ID']) . '">'
+           . htmlspecialchars($row['Name_Fr'])
+           . '</option>';
+    }
+
+} catch (PDOException $e) {
+    error_log('Erreur lors de la récupération des animes : ' . $e->getMessage());
+    echo '<option value="">Erreur de chargement des animes</option>';
+}
                     ?>
                 </select><br>
 
@@ -152,22 +155,25 @@
                 <label>Genres:</label>
                 <div class="BlocGenreRajout">
                     <?php
-                    // Create connection (if you haven't already)
-                    $conn = mysqli_connect($servername, $username, $password, $dbname);
+                   $sql = "SELECT * FROM Genres";
 
-                    // Check connection (if you haven't already)
-                    if (!$conn) {
-                        die("Connection failed: " . mysqli_connect_error());
-                    }
+try {
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
-                    $sql = "SELECT * FROM Genres";
-                    $result = mysqli_query($conn, $sql);
-                    while ($row = mysqli_fetch_assoc($result)) {
-                        echo "
-            <div class='MiniBlocGenreRajout'>
-            <input type=\"checkbox\" name=\"genres[]\" value=\"{$row['ID']}\"> {$row['name']}</div>";
-                    }
-                    mysqli_close($conn);
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+
+        echo "
+        <div class='MiniBlocGenreRajout'>
+            <input type='checkbox' name='genres[]' value='" . htmlspecialchars($row['ID']) . "'>
+            " . htmlspecialchars($row['name']) . "
+        </div>";
+    }
+
+} catch (PDOException $e) {
+    error_log('Erreur lors de la récupération des genres : ' . $e->getMessage());
+    echo "Erreur de chargement des genres.";
+}
                     ?>
                 </div>
 
@@ -210,25 +216,23 @@
                     <!-- Populate options with univers from the database -->
                     <?php
                     // Database connection parameters
-                    $servername = "localhost";
-                    $username = "root";
-                    $password = "root";
-                    $dbname = "db_anime";
+         try {
+    $sql = "SELECT * FROM univers ORDER BY Name ASC";
 
-                    // Create connection
-                    $conn = mysqli_connect($servername, $username, $password, $dbname);
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
-                    // Check connection
-                    if (!$conn) {
-                        die("Connection failed: " . mysqli_connect_error());
-                    }
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        echo '<option value="' . htmlspecialchars($row['ID']) . '">'
+           . htmlspecialchars($row['Name'])
+           . '</option>';
+    }
 
-                    $sql = "SELECT * FROM univers order by name asc";
-                    $result = mysqli_query($conn, $sql);
-                    while ($row = mysqli_fetch_assoc($result)) {
-                        echo "<option value=\"{$row['ID']}\">{$row['Name']}</option>";
-                    }
-                    mysqli_close($conn);
+} catch (PDOException $e) {
+    error_log('Erreur lors de la récupération des univers : ' . $e->getMessage());
+    echo '<option value="">Erreur de chargement des univers</option>';
+}
+
                     ?>
                 </select><br>
                 <label>Studio:</label>
@@ -237,19 +241,22 @@
                     <!-- Populate options with studios from the database -->
                     <?php
                     // Create connection (if you haven't already)
-                    $conn = mysqli_connect($servername, $username, $password, $dbname);
+      try {
+    $sql = "SELECT * FROM Studios ORDER BY Name ASC";
 
-                    // Check connection (if you haven't already)
-                    if (!$conn) {
-                        die("Connection failed: " . mysqli_connect_error());
-                    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
-                    $sql = "SELECT * FROM Studios order by name asc";
-                    $result = mysqli_query($conn, $sql);
-                    while ($row = mysqli_fetch_assoc($result)) {
-                        echo "<option value=\"{$row['ID']}\">{$row['Name']}</option>";
-                    }
-                    mysqli_close($conn);
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        echo '<option value="' . htmlspecialchars($row['ID']) . '">'
+           . htmlspecialchars($row['Name'])
+           . '</option>';
+    }
+
+} catch (PDOException $e) {
+    error_log('Erreur lors de la récupération des studios : ' . $e->getMessage());
+    echo '<option value="">Erreur de chargement des studios</option>';
+}
                     ?>
                 </select><br>
             <label>créateur:</label>
@@ -258,19 +265,22 @@
                     <!-- Populate options with studios from the database -->
                     <?php
                     // Create connection (if you haven't already)
-                    $conn = mysqli_connect($servername, $username, $password, $dbname);
+                   try {
+    $sql = "SELECT * FROM createurs ORDER BY Name ASC";
 
-                    // Check connection (if you haven't already)
-                    if (!$conn) {
-                        die("Connection failed: " . mysqli_connect_error());
-                    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
-                    $sql = "SELECT * FROM createurs order by name asc";
-                    $result = mysqli_query($conn, $sql);
-                    while ($row = mysqli_fetch_assoc($result)) {
-                        echo "<option value=\"{$row['ID']}\">{$row['Name']}</option>";
-                    }
-                    mysqli_close($conn);
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        echo '<option value="' . htmlspecialchars($row['ID']) . '">'
+           . htmlspecialchars($row['Name'])
+           . '</option>';
+    }
+
+} catch (PDOException $e) {
+    error_log('Erreur lors de la récupération des créateurs : ' . $e->getMessage());
+    echo '<option value="">Erreur de chargement des créateurs</option>';
+}
                     ?>
                 </select><br>
                 </div>
@@ -281,19 +291,22 @@
                     <!-- Populate options with anime from the database -->
                     <?php
                     // Create connection (if you haven't already)
-                    $conn = mysqli_connect($servername, $username, $password, $dbname);
+                   try {
+    $sql = "SELECT * FROM anime ORDER BY Name_Fr ASC";
 
-                    // Check connection (if you haven't already)
-                    if (!$conn) {
-                        die("Connection failed: " . mysqli_connect_error());
-                    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
-                    $sql = "SELECT * FROM anime order by Name_Fr asc";
-                    $result = mysqli_query($conn, $sql);
-                    while ($row = mysqli_fetch_assoc($result)) {
-                        echo "<option value=\"{$row['ID']}\">{$row['Name_Fr']}</option>";
-                    }
-                    mysqli_close($conn);
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        echo '<option value="' . htmlspecialchars($row['ID']) . '">'
+           . htmlspecialchars($row['Name_Fr'])
+           . '</option>';
+    }
+
+} catch (PDOException $e) {
+    error_log('Erreur lors de la récupération des animes : ' . $e->getMessage());
+    echo '<option value="">Erreur de chargement des animes</option>';
+}
                     ?>
                 </select><br>
 
@@ -303,19 +316,24 @@
                 <div class="BlocGenreRajout">
                 <?php
                 // Create connection (if you haven't already)
-                $conn = mysqli_connect($servername, $username, $password, $dbname);
+try {
+    $sql = "SELECT * FROM Genres";
 
-                // Check connection (if you haven't already)
-                if (!$conn) {
-                    die("Connection failed: " . mysqli_connect_error());
-                }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
-                $sql = "SELECT * FROM Genres";
-                $result = mysqli_query($conn, $sql);
-                while ($row = mysqli_fetch_assoc($result)) {
-                    echo "<div class='MiniBlocGenreRajout'><input type=\"checkbox\" name=\"genres[]\" value=\"{$row['ID']}\"> {$row['name']}</div>";
-                }
-                mysqli_close($conn);
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+
+        echo "<div class='MiniBlocGenreRajout'>
+                <input type='checkbox' name='genres[]' value='" . htmlspecialchars($row['ID']) . "'>
+                " . htmlspecialchars($row['name']) . "
+              </div>";
+    }
+
+} catch (PDOException $e) {
+    error_log('Erreur lors de la récupération des genres : ' . $e->getMessage());
+    echo "Erreur de chargement des genres.";
+}
                 ?>
 
             </div>
@@ -327,8 +345,6 @@
         </div>
 
         </div>
-
-
 
 
 <div class="SecondLignRajout">
